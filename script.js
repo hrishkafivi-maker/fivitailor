@@ -115,7 +115,7 @@ document.getElementById('pickupForm')?.addEventListener('submit', async function
   btn.disabled = true; msg.textContent = 'Sending…';
   try {
     const res = await fetch('https://formsubmit.co/ajax/509dfc9f557fbfc536b8709e42b6c46f', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      method: 'POST', referrerPolicy: 'origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({ ...data, _cc: 'fivitailor@gmail.com', _template: 'table' })
     });
     const out = await res.json().catch(() => ({}));
@@ -160,7 +160,7 @@ document.querySelectorAll('form.subscribe').forEach(form => form.addEventListene
   btn.disabled = true; msg.textContent = 'Joining…';
   try {
     const res = await fetch('https://formsubmit.co/ajax/509dfc9f557fbfc536b8709e42b6c46f', {
-      method: 'POST',
+      method: 'POST', referrerPolicy: 'origin',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({ _cc: 'fivitailor@gmail.com', _subject: 'New FIVITAILOR subscriber', _template: 'table', 'Subscriber email': email, email, 'Signed up on': where })
     });
@@ -215,7 +215,7 @@ document.getElementById('contactForm')?.addEventListener('submit', async functio
 
   try {
     const res = await fetch('https://formsubmit.co/ajax/509dfc9f557fbfc536b8709e42b6c46f', {
-      method: 'POST',
+      method: 'POST', referrerPolicy: 'origin',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(data)
     });
