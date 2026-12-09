@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book · FIVITAILOR</title>
+  <meta name="description" content="Tailoring, alterations and custom made pieces for women and children. I come to your home in Elmhurst, IL and nearby towns.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head><body class="inner">
+  <!-- Phone-only round call button (bottom right) -->
+  <a href="tel:+13312778856" class="call-fab" aria-label="Call FIVITAILOR">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+  </a>
+
+  <div class="topbar" id="topbar">
+    <div class="announce"><span class="ann-long">Tailoring &amp; alterations <strong>at your home</strong> · Elmhurst area · </span><a href="tel:+13312778856">(331) 277-8856</a> · <a href="inquire.html">Send an inquiry →</a></div>
+    <header class="header" id="header">
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <nav class="nav-left">
+        <a href="services.html">What I Offer</a>
+        <a href="how-it-works.html">How it works</a>
+        <a href="index.html#about">About me</a>
+      </nav>
+      <a href="index.html" class="logo">FIVITAILOR</a>
+      <nav class="nav-right">
+        <a href="collection.html">Collection</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="faq.html">FAQ</a>
+        <a href="inquire.html" class="active">Book</a>
+      </nav>
+    </header>
+  </div>
+  <main>
+  <section id="book" class="book">
+    <h1 class="h2">Book with <em>Fivi</em></h1>
+    <p class="sub">What would you like to do?</p>
+
+    <div class="book-choice" role="tablist">
+      <button type="button" class="choice active" data-pane="inquiryPane" role="tab">
+        <strong>Send an inquiry</strong>
+        <span>New request? Tell me what you need and I’ll call you.</span>
+      </button>
+      <button type="button" class="choice" data-pane="pickupPane" role="tab">
+        <strong>Schedule a fitting &amp; pickup</strong>
+        <span>Already talked with me? Pick a day for a fitting, a pickup, or both.</span>
+      </button>
+    </div>
+
+    <div id="inquiryPane" class="pane">
+    <p class="sub">Takes about a minute. I’ll call you to talk it through, then we plan your fitting at home.</p>
+    <!-- Inquiries are emailed to fivitailor@gmail.com through FormSubmit (formsubmit.co) -->
+    <form id="contactForm" class="quick-form" action="https://formsubmit.co/509dfc9f557fbfc536b8709e42b6c46f" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="_subject" value="New FIVITAILOR inquiry">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_cc" value="fivitailor@gmail.com">
+      <input type="hidden" name="_next" id="nextPage" value="">
+      <input type="hidden" name="_template" value="table">
+      <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off">
+
+      <fieldset>
+        <legend><span>1</span> What do you need?</legend>
+        <div class="chips">
+          <label><input type="radio" name="Service" value="Tailoring & alterations" required><span>Tailoring &amp; Alterations</span></label>
+          <label><input type="radio" name="Service" value="Custom made piece"><span>Custom made piece</span></label>
+          <label><input type="radio" name="Service" value="Not sure yet"><span>Not sure yet</span></label>
+          <label><input type="radio" name="Service" value="Something else" id="serviceOther"><span>Something else</span></label>
+        </div>
+        <input type="text" name="What they need" id="serviceText" class="other-town" placeholder="Tell me what you need" hidden>
+      </fieldset>
+
+      <fieldset>
+        <legend><span>2</span> Who is it for?</legend>
+        <div class="chips">
+          <label><input type="checkbox" name="For" value="Me"><span>Me</span></label>
+          <label><input type="checkbox" name="For" value="My child"><span>My child</span></label>
+          <label><input type="checkbox" name="For" value="The whole family"><span>The whole family</span></label>
+          <label><input type="checkbox" name="For" value="A group" id="forGroup"><span>A group</span></label>
+        </div>
+        <input type="text" name="Group" id="groupText" class="other-town" placeholder="Who and how many? e.g. 5 bridesmaids" hidden>
+      </fieldset>
+
+      <fieldset>
+        <legend><span>3</span> How many pieces?</legend>
+        <div class="chips">
+          <label><input type="radio" name="Pieces" value="3" required><span>3</span></label>
+          <label><input type="radio" name="Pieces" value="4–5"><span>4–5</span></label>
+          <label><input type="radio" name="Pieces" value="6 or more"><span>6 or more</span></label>
+        </div>
+        <p class="hint">Home visits are for 3 items or more, so I’m not able to book visits for 1–2 items. Pieces for you and your family count together.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend><span>4</span> When do you need it by?</legend>
+        <div class="when">
+          <input type="date" name="Needed by" id="neededBy" aria-label="Date needed">
+          <label class="chips single"><input type="checkbox" name="Needed by" value="No rush" id="noRush"><span>No rush</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span>5</span> Your town</legend>
+        <div class="chips">
+          <label><input type="radio" name="Town" value="Elmhurst" required><span>Elmhurst</span></label>
+          <label><input type="radio" name="Town" value="Villa Park"><span>Villa Park</span></label>
+          <label><input type="radio" name="Town" value="Lombard"><span>Lombard</span></label>
+          <label><input type="radio" name="Town" value="Oak Brook"><span>Oak Brook</span></label>
+          <label><input type="radio" name="Town" value="Other" id="townOther"><span>Other</span></label>
+        </div>
+        <input type="text" name="Other town" id="otherTown" class="other-town" placeholder="Type your town" hidden>
+      </fieldset>
+
+      <fieldset>
+        <legend><span>6</span> Your details</legend>
+        <div class="row">
+          <input id="name" name="Name" type="text" placeholder="Name" autocomplete="name" required>
+          <input id="phone" name="Phone" type="tel" placeholder="Phone" autocomplete="tel" required>
+        </div>
+        <input id="email" name="email" type="email" placeholder="Email (optional)" autocomplete="email">
+      </fieldset>
+
+      <fieldset>
+        <legend><span>7</span> Best time to call</legend>
+        <div class="when call-when">
+          <label class="pick">Day<input type="date" name="Call day" id="callDay" required></label>
+          <label class="pick">Time<input type="time" name="Call time" id="callTime" min="09:00" max="20:00" step="900" required></label>
+        </div>
+        <p class="hint">Pick the day and time that works best for you, and I’ll call you then.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend><span>8</span> Anything else? <em>(optional)</em></legend>
+        <textarea id="message" name="Message" rows="3" placeholder="A few words about your pieces or your idea"></textarea>
+        <div class="photo-up">
+          <label class="photo-btn">
+            <input type="file" name="attachment" id="photos" accept="image/*" multiple>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Add photos</span>
+          </label>
+          <span class="photo-count" id="photoCount">Photos of your garment or an idea you love (up to 5)</span>
+        </div>
+        <div class="photo-previews" id="photoPreviews"></div>
+      </fieldset>
+
+      <button type="submit" class="btn btn-dark" id="sendBtn">Request my call</button>
+    </form>
+    <p id="formMsg"></p>
+    </div>
+
+    <!-- SCHEDULE A PICKUP -->
+    <div id="pickupPane" class="pane" hidden>
+    <p class="sub">I’ll come to your door for your fitting, collect your pieces, and bring them back finished.</p>
+    <form id="pickupForm" class="quick-form">
+      <input type="hidden" name="_subject" value="New FIVITAILOR visit (fitting / pickup)">
+      <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off">
+
+      <fieldset>
+        <legend><span>1</span> What do you need?</legend>
+        <div class="chips">
+          <label><input type="radio" name="Visit" value="Fitting" required><span>Fitting</span></label>
+          <label><input type="radio" name="Visit" value="Pickup"><span>Pickup</span></label>
+          <label><input type="radio" name="Visit" value="Fitting &amp; pickup"><span>Fitting &amp; pickup</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span>2</span> Day &amp; time</legend>
+        <div class="when call-when">
+          <label class="pick">Day<input type="date" name="Day" id="pickupDay" required></label>
+        </div>
+        <div class="chips" style="margin-top:1rem">
+          <label><input type="radio" name="Time" value="Morning (9–12)" required><span>Morning · 9–12</span></label>
+          <label><input type="radio" name="Time" value="Afternoon (12–4)"><span>Afternoon · 12–4</span></label>
+          <label><input type="radio" name="Time" value="Evening (4–8)"><span>Evening · 4–8</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span>3</span> How many pieces?</legend>
+        <div class="chips">
+          <label><input type="radio" name="Pieces" value="3" required><span>3</span></label>
+          <label><input type="radio" name="Pieces" value="4–5"><span>4–5</span></label>
+          <label><input type="radio" name="Pieces" value="6 or more"><span>6 or more</span></label>
+        </div>
+        <p class="hint">Visits are for 3 items or more.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend><span>4</span> What needs doing? <em>(tap any)</em></legend>
+        <div class="chips">
+          <label><input type="checkbox" name="Work" value="Hems"><span>Hems</span></label>
+          <label><input type="checkbox" name="Work" value="Take in / let out"><span>Take in / let out</span></label>
+          <label><input type="checkbox" name="Work" value="Sleeves / straps"><span>Sleeves / straps</span></label>
+          <label><input type="checkbox" name="Work" value="Zippers / buttons"><span>Zippers / buttons</span></label>
+          <label><input type="checkbox" name="Work" value="Something else"><span>Something else</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span>5</span> Your details</legend>
+        <div class="row">
+          <input name="Name" type="text" placeholder="Name" autocomplete="name" required>
+          <input name="Phone" type="tel" placeholder="Phone" autocomplete="tel" required>
+        </div>
+        <input name="Address" type="text" placeholder="Your address (street, town)" autocomplete="street-address" required>
+        <textarea name="Note" rows="2" placeholder="Anything I should know? Gate code, parking… (optional)" style="margin-top:1rem"></textarea>
+      </fieldset>
+
+      <button type="submit" class="btn btn-dark" id="pickupBtn">Schedule my visit</button>
+    </form>
+    <p id="pickupMsg"></p>
+    </div>
+
+    <p class="direct">Prefer to text or call?
+      <a href="sms:+13312778856">Text me</a> ·
+      <a href="tel:+13312778856">Call (331) 277-8856</a> ·
+      <a href="mailto:fivitailor@gmail.com">fivitailor@gmail.com</a>
+    </p>
+  </section>
+  </main>
+  <footer>
+    <div class="cols">
+      <div class="f-brand">
+        <img src="images/seal-blue-web.png" alt="FIVITAILOR Chicago seal" class="f-seal" width="110" height="132">
+        <p>Tailoring, alterations &amp; custom pieces for women and children, with every fitting in your home.</p>
+        <div class="f-social">
+          <a href="https://www.instagram.com/fivitailor" target="_blank" aria-label="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61566877051436" target="_blank" aria-label="Facebook"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8.5c0-.3.2-.5.5-.5z"/></svg></a>
+        </div>
+        <form class="subscribe sub-small" data-where="Footer">
+          <input type="email" name="email" placeholder="Email for updates" aria-label="Email for updates" autocomplete="email" required>
+          <button type="submit" class="btn">Join</button>
+          <p class="sub-msg" role="status"></p>
+        </form>
+      </div>
+      <div class="f-col">
+        <h4>What I Offer</h4>
+        <a href="services.html">Tailoring &amp; Alterations</a><a href="services.html">Custom made pieces</a><a href="services.html">At-home service</a>
+      </div>
+      <div class="f-col">
+        <h4>Explore</h4>
+        <a href="how-it-works.html">How it works</a><a href="collection.html">Collection <small>· coming soon</small></a><a href="gallery.html">Gallery</a><a href="index.html#about">About me</a><a href="faq.html">FAQ</a>
+      </div>
+      <div class="f-col">
+        <h4>Contact</h4>
+        <a href="tel:+13312778856">(331) 277-8856</a>
+        <a href="mailto:fivitailor@gmail.com">fivitailor@gmail.com</a>
+        <span class="f-area">Elmhurst, IL &amp; nearby</span>
+        <a href="inquire.html?type=pickup">Schedule a fitting &amp; pickup</a>
+        <a href="inquire.html" class="f-btn">Send an inquiry →</a>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <p>© 2026 FIVITAILOR INC · All rights reserved.</p>
+      <p>Minimum 3 items per home visit</p>
+    </div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>

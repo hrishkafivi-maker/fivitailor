@@ -1,0 +1,5 @@
+﻿# not part of the live website
+backups/
+*.old
+Thumbs.db
+desktop.ini
