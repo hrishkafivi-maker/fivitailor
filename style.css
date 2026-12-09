@@ -693,3 +693,15 @@ main:has(.gallery-room) .page-head::after, main:has(.gallery-room) .page-head .o
 .offer-card { background: rgba(10,10,10,.35); backdrop-filter: blur(2px); }
 .offer-card:hover { background: rgba(10,10,10,.5); }
 .intro2-text p strong { font-weight: 600; color: #111111; }
+
+/* Reviews: one elegant featured quote (user, 2026-12-08) */
+.reviews .review-list { max-width: 760px; margin: 0 auto; }
+.reviews .review { position: relative; padding: 3.6rem 3rem 2.6rem !important; text-align: center; border: 1px solid #E3D9CB !important;
+  outline: 1px solid rgba(90,132,166,.25); outline-offset: 10px; }
+.reviews .review::before { content: "\201C"; position: absolute; top: -.35em; left: 50%; transform: translateX(-50%);
+  font-family: "Cormorant Garamond", serif; font-size: 6rem; line-height: 1; color: #5A84A6; background: #F7F2EA; padding: 0 .25em; }
+.reviews .review blockquote { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: clamp(1.35rem, 2.4vw, 1.8rem) !important; line-height: 1.5; color: #111; margin: .6rem 0 1.4rem; }
+.reviews .review .stars { font-size: 1.05rem; letter-spacing: .35em; color: #5A84A6; }
+.reviews .review figcaption { font-size: .78rem; letter-spacing: .28em; text-transform: uppercase; color: #444; }
+@media (max-width: 600px) { .reviews .review { padding: 3rem 1.4rem 2rem !important; } }
+.reviews .review::before { font-size: 5rem !important; line-height: 1 !important; height: .5em; overflow: hidden; top: -.25em !important; padding: 0 .3em !important; }
