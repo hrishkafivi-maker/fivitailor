@@ -155,65 +155,12 @@
     <!-- SCHEDULE A PICKUP -->
     <div id="pickupPane" class="pane" hidden>
     <p class="sub">I’ll come to your door for your fitting, collect your pieces, and bring them back finished.</p>
-    <form id="pickupForm" class="quick-form">
-      <input type="hidden" name="_subject" value="New FIVITAILOR visit (fitting / pickup)">
-      <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off">
-
-      <fieldset>
-        <legend><span>1</span> What do you need?</legend>
-        <div class="chips">
-          <label><input type="radio" name="Visit" value="Fitting" required><span>Fitting</span></label>
-          <label><input type="radio" name="Visit" value="Pickup"><span>Pickup</span></label>
-          <label><input type="radio" name="Visit" value="Fitting &amp; pickup"><span>Fitting &amp; pickup</span></label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend><span>2</span> Day &amp; time</legend>
-        <div class="when call-when">
-          <label class="pick">Day<input type="date" name="Day" id="pickupDay" required></label>
-        </div>
-        <div class="chips" style="margin-top:1rem">
-          <label><input type="radio" name="Time" value="Morning (9–12)" required><span>Morning · 9–12</span></label>
-          <label><input type="radio" name="Time" value="Afternoon (12–4)"><span>Afternoon · 12–4</span></label>
-          <label><input type="radio" name="Time" value="Evening (4–8)"><span>Evening · 4–8</span></label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend><span>3</span> How many pieces?</legend>
-        <div class="chips">
-          <label><input type="radio" name="Pieces" value="3" required><span>3</span></label>
-          <label><input type="radio" name="Pieces" value="4–5"><span>4–5</span></label>
-          <label><input type="radio" name="Pieces" value="6 or more"><span>6 or more</span></label>
-        </div>
-        <p class="hint">Visits are for 3 items or more.</p>
-      </fieldset>
-
-      <fieldset>
-        <legend><span>4</span> What needs doing? <em>(tap any)</em></legend>
-        <div class="chips">
-          <label><input type="checkbox" name="Work" value="Hems"><span>Hems</span></label>
-          <label><input type="checkbox" name="Work" value="Take in / let out"><span>Take in / let out</span></label>
-          <label><input type="checkbox" name="Work" value="Sleeves / straps"><span>Sleeves / straps</span></label>
-          <label><input type="checkbox" name="Work" value="Zippers / buttons"><span>Zippers / buttons</span></label>
-          <label><input type="checkbox" name="Work" value="Something else"><span>Something else</span></label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend><span>5</span> Your details</legend>
-        <div class="row">
-          <input name="Name" type="text" placeholder="Name" autocomplete="name" required>
-          <input name="Phone" type="tel" placeholder="Phone" autocomplete="tel" required>
-        </div>
-        <input name="Address" type="text" placeholder="Your address (street, town)" autocomplete="street-address" required>
-        <textarea name="Note" rows="2" placeholder="Anything I should know? Gate code, parking… (optional)" style="margin-top:1rem"></textarea>
-      </fieldset>
-
-      <button type="submit" class="btn btn-dark" id="pickupBtn">Schedule my visit</button>
-    </form>
-    <p id="pickupMsg"></p>
+    <!-- Bookings come from Google Calendar (fivitailor@gmail.com → Booking pages → "Home fitting / pickup visit").
+         Hours, blocked days and buffer time are set there; a booked slot disappears for everyone. -->
+    <div class="booking-embed">
+      <iframe src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1GVv1GIz5zxdmZz6k0S3SsJguHjFoZFKqXZc2qNiukUtnBOIHDQdWKJH37de51pGKFpIPgS9ao?gv=true" title="Book a home fitting or pickup" loading="lazy"></iframe>
+    </div>
+    <p class="hint booking-note">Visits are Monday to Saturday, for 3 items or more. Can’t find a time that works? <a href="sms:+13312778856">Text me</a> and we’ll figure it out.</p>
     </div>
 
     <p class="direct">Prefer to text or call?

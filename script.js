@@ -95,36 +95,6 @@ function showPane(id) {
 choices.forEach(c => c.addEventListener('click', () => showPane(c.dataset.pane)));
 if (new URLSearchParams(location.search).get('type') === 'pickup' && choices.length) showPane('pickupPane');
 
-// Pickup day can't be in the past
-const pickupDay = document.getElementById('pickupDay');
-if (pickupDay) pickupDay.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-
-// Pickup form: emailed the same way as inquiries
-document.getElementById('pickupForm')?.addEventListener('submit', async function (e) {
-  e.preventDefault();
-  const msg = document.getElementById('pickupMsg');
-  const btn = document.getElementById('pickupBtn');
-  const data = {};
-  for (const [k, v] of new FormData(this).entries()) { if (v !== '') data[k] = data[k] ? data[k] + ', ' + v : v; }
-  const viaEmail = () => {
-    const lines = Object.entries(data).filter(([k]) => !k.startsWith('_')).map(([k, v]) => `${k}: ${v}`);
-    window.location.href = 'mailto:fivitailor@gmail.com?subject=' + encodeURIComponent('New FIVITAILOR visit (fitting / pickup)') + '&body=' + encodeURIComponent(lines.join('\n'));
-    msg.innerHTML = 'Your email app opened with your visit request. Just press <strong>Send</strong>. Or text <a href="sms:+13312778856">(331) 277-8856</a>.';
-  };
-  if (location.protocol === 'file:') { viaEmail(); return; }
-  btn.disabled = true; msg.textContent = 'Sending…';
-  try {
-    const res = await fetch('https://formsubmit.co/ajax/509dfc9f557fbfc536b8709e42b6c46f', {
-      method: 'POST', referrerPolicy: 'origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ ...data, _cc: 'fivitailor@gmail.com', _template: 'table' })
-    });
-    const out = await res.json().catch(() => ({}));
-    if (!res.ok || out.success === false || out.success === 'false') throw new Error('failed');
-    msg.textContent = 'Thank you! Your visit is requested. I’ll text you to confirm.';
-    this.reset();
-  } catch { viaEmail(); } finally { btn.disabled = false; }
-});
-
 // "Who is it for?" → "A group": show a box to describe the group (e.g. 5 bridesmaids)
 const forGroup = document.getElementById('forGroup');
 const groupText = document.getElementById('groupText');
@@ -137,24 +107,29 @@ forGroup?.addEventListener('change', () => {
 const callDay = document.getElementById('callDay');
 if (callDay) callDay.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-// Call time: fixed 15-minute choices from 9:00 AM to 8:00 PM (:00, :15, :30, :45 only).
-// If the day picked is today, times that have already passed are greyed out.
+// Call times: Monday to Saturday, 8:00–9:00 AM and 5:30–8:30 PM, every 15 minutes (:00, :15, :30, :45).
+// To change the hours, edit CALL_HOURS (minutes after midnight: 8 * 60 = 8:00 AM, 17 * 60 + 30 = 5:30 PM).
+const CALL_HOURS = [[8 * 60, 9 * 60], [17 * 60 + 30, 20 * 60 + 30]];
 const callTime = document.getElementById('callTime');
 if (callTime) {
-  for (let m = 9 * 60; m <= 20 * 60; m += 15) {
+  for (const [from, to] of CALL_HOURS) for (let m = from; m <= to; m += 15) {
     const h = Math.floor(m / 60), min = m % 60;
     const label = `${h % 12 || 12}:${String(min).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
     callTime.add(new Option(label, label));
     callTime.options[callTime.options.length - 1].dataset.mins = m;
   }
-  const blockPast = () => {
+  // No calls on Sundays; if the day picked is today, times that have already passed are greyed out.
+  const checkDay = () => {
     const now = new Date();
     const today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const isSunday = callDay.value && new Date(callDay.value + 'T12:00').getDay() === 0;
+    callDay.setCustomValidity(isSunday ? 'I don’t take calls on Sundays. Please pick Monday to Saturday.' : '');
+    if (isSunday) callDay.reportValidity();
     const nowMins = callDay.value === today ? now.getHours() * 60 + now.getMinutes() : -1;
     for (const o of callTime.options) if (o.dataset.mins) o.disabled = +o.dataset.mins <= nowMins;
     if (callTime.selectedOptions[0]?.disabled) callTime.value = '';
   };
-  callDay?.addEventListener('change', blockPast);
+  callDay?.addEventListener('change', checkDay);
 }
 
 // "No rush" clears and disables the date
@@ -250,18 +225,18 @@ document.getElementById('contactForm')?.addEventListener('submit', async functio
   }
 });
 
-// Captcha (Cloudflare Turnstile) on every form: inquiry, visit / pickup and email signup.
+// Captcha (Cloudflare Turnstile) on every form: inquiry and email signup. (Visits are booked through Google Calendar.)
 // Every visitor is checked quietly (no Cloudflare box) before any form can send; the check resets after each send.
 // Only if Cloudflare is unsure does a "Verify you are human" box appear for that visitor.
 // Site key of the "FIVITAILOR website forms" widget (dash.cloudflare.com → Turnstile; allowed on fivitailor.com and localhost).
 // For a quick test that always passes, swap in Cloudflare's test key 1x00000000000000000000AA.
 const TURNSTILE_SITEKEY = '0x4AAAAAAGoj-tN0MJ6J3MFJ';
 (function () {
-  const forms = [...document.querySelectorAll('#contactForm, #pickupForm, form.subscribe')];
+  const forms = [...document.querySelectorAll('#contactForm, form.subscribe')];
   if (!forms.length || location.protocol === 'file:') return;   // opened as a file: forms use email instead
   const widgets = new Map();   // form → Turnstile widget id
   const msgFor = form => form.id === 'contactForm' ? document.getElementById('formMsg')
-    : form.id === 'pickupForm' ? document.getElementById('pickupMsg') : form.querySelector('.sub-msg');
+    : form.querySelector('.sub-msg');
 
   window.onTurnstileLoad = () => forms.forEach(form => {
     const box = document.createElement('div');
