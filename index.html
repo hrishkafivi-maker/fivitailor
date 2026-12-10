@@ -171,15 +171,18 @@
       <h2>Elmhurst <em>&amp; nearby</em></h2>
       <div class="area-main">
         <h3>Elmhurst, IL</h3>
-        <p>My home base. <strong>Free pickup &amp; delivery</strong> to your door.</p>
+        <p>My home base. <strong>Free pickup &amp; delivery</strong> to your door, in Elmhurst only.</p>
       </div>
-      <p class="area-sub">I also come to homes in:</p>
+      <p class="area-sub">I also come to homes in these towns (free delivery is for Elmhurst only):</p>
       <ul class="towns">
         <li>Oak Brook</li><li>Hinsdale</li><li>Western Springs</li><li>Clarendon Hills</li>
         <li>Burr Ridge</li><li>La Grange</li><li>Glen Ellyn</li><li>River Forest</li>
         <li>Oak Park</li><li>Villa Park</li><li>Lombard</li><li>Oakbrook Terrace</li>
       </ul>
-      <p>Not on the list? Add your town when you send an inquiry and I’ll let you know.</p>
+      <form class="town-ask" action="inquire.html" method="get">
+        <label for="townAsk">Don’t see your city? Write it here and send an inquiry. I’ll let you know if I can come.</label>
+        <div><input type="text" id="townAsk" name="town" placeholder="Your city" required><button type="submit" class="btn btn-dark">Continue</button></div>
+      </form>
       <p class="area-contact"><a href="tel:+13312778856">(331) 277-8856</a> · <a href="mailto:fivitailor@gmail.com">fivitailor@gmail.com</a></p>
       <a href="inquire.html" class="btn btn-dark">Send an inquiry</a>
     </div>
@@ -214,7 +217,7 @@
         <h4>Contact</h4>
         <a href="tel:+13312778856">(331) 277-8856</a>
         <a href="mailto:fivitailor@gmail.com">fivitailor@gmail.com</a>
-        <span class="f-area">Elmhurst, IL: free pickup &amp; delivery<br>Also Oak Brook · Hinsdale · Western Springs · Clarendon Hills · Burr Ridge · La Grange · Glen Ellyn · River Forest · Oak Park · Villa Park · Lombard</span>
+        <span class="f-area">Free pickup &amp; delivery in Elmhurst, IL only<br>I also visit Oak Brook · Hinsdale · Western Springs · Clarendon Hills · Burr Ridge · La Grange · Glen Ellyn · River Forest · Oak Park · Villa Park · Lombard and more. Ask about your city.</span>
         <a href="inquire.html?type=pickup">Schedule a fitting &amp; pickup</a>
         <a href="inquire.html" class="f-btn">Send an inquiry →</a>
       </div>

@@ -69,6 +69,14 @@ document.querySelectorAll('input[name="Town"]').forEach(r => r.addEventListener(
   if (isOther) otherTown.focus(); else otherTown.value = '';
 }));
 
+
+// City written on the home page ("Don't see your city?") arrives as ?town=…: pick it here, or fill "My city isn't listed".
+const townAsked = new URLSearchParams(location.search).get('town');
+if (townAsked && otherTown) {
+  const match = [...document.querySelectorAll('input[name="Town"]')].find(r => r.value.toLowerCase() === townAsked.trim().toLowerCase());
+  if (match) match.checked = true;
+  else { document.getElementById('townOther').checked = true; otherTown.hidden = false; otherTown.required = true; otherTown.value = townAsked.trim().slice(0, 60); }
+}
 // Photos: show small previews, max 5 photos, max 10 MB total
 const photos = document.getElementById('photos');
 const photoCount = document.getElementById('photoCount');

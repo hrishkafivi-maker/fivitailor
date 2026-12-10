@@ -755,3 +755,10 @@ main:has(.gallery-room) .page-head::after, main:has(.gallery-room) .page-head .o
 .choice-num { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 1px solid var(--sage);
   color: var(--sage); font: 500 .95rem var(--sans); font-style: normal; margin-bottom: .6rem; }
 .choice.active .choice-num { background: var(--sage); color: #fff; }
+
+/* Home page: "Don't see your city?" box */
+.town-ask { margin: 0 0 1.4rem; max-width: 32rem; }
+.town-ask label { display: block; font-size: .95rem; color: #333333; margin-bottom: .5rem; line-height: 1.6; }
+.town-ask div { display: flex; gap: .5rem; flex-wrap: wrap; }
+.town-ask input { flex: 1 1 12rem; margin: 0; }
+.town-ask .btn { margin: 0; padding: 0 1.4rem; display: flex; align-items: center; }
