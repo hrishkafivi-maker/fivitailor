@@ -265,55 +265,61 @@ document.getElementById('contactForm')?.addEventListener('submit', async functio
   }
 });
 
-// Captcha (Cloudflare Turnstile) on every form: inquiry and email signup. (Visits are booked through Google Calendar.)
-// Every visitor is checked quietly (no Cloudflare box) before any form can send; the check resets after each send.
-// Only if Cloudflare is unsure does a "Verify you are human" box appear for that visitor.
-// Site key of the "FIVITAILOR website forms" widget (dash.cloudflare.com → Turnstile; allowed on fivitailor.com and localhost).
-// For a quick test that always passes, swap in Cloudflare's test key 1x00000000000000000000AA.
-const TURNSTILE_SITEKEY = '0x4AAAAAAGoj-tN0MJ6J3MFJ';
+// Human check on every form (inquiry and email signup), no outside service and no logo. (Visits are booked through Google Calendar.)
+// Each form gets a "Verify you are human" tick box. A form only sends when:
+//   · the box was ticked by a real click or key press (scripts can't fake that),
+//   · the page has been open at least 3 seconds (spam robots send instantly),
+//   · the hidden "_honey" field is empty (people never see it; robots fill it in).
+// The tick clears after each send.
 (function () {
   const forms = [...document.querySelectorAll('#contactForm, form.subscribe')];
-  if (!forms.length || location.protocol === 'file:') return;   // opened as a file: forms use email instead
-  const widgets = new Map();   // form → Turnstile widget id
-  const msgFor = form => form.id === 'contactForm' ? document.getElementById('formMsg')
-    : form.querySelector('.sub-msg');
+  if (!forms.length) return;
+  const opened = Date.now();
+  const msgFor = form => form.id === 'contactForm' ? document.getElementById('formMsg') : form.querySelector('.sub-msg');
 
-  window.onTurnstileLoad = () => forms.forEach(form => {
-    const box = document.createElement('div');
-    box.className = 'captcha-box';
+  forms.forEach(form => {
+    if (!form.querySelector('[name="_honey"]')) {
+      const hp = document.createElement('input');
+      Object.assign(hp, { type: 'text', name: '_honey', tabIndex: -1, autocomplete: 'off', className: 'honey' });
+      hp.setAttribute('aria-hidden', 'true');
+      form.prepend(hp);
+    }
+    const box = document.createElement('label');
+    box.className = 'human-check';
+    box.innerHTML = '<input type="checkbox"><span class="hc-box" aria-hidden="true"></span><span class="hc-text">Verify you are human</span>';
     if (form.classList.contains('subscribe')) form.querySelector('.sub-msg').before(box);
     else form.querySelector('button[type="submit"]').before(box);
-    widgets.set(form, turnstile.render(box, {
-      sitekey: TURNSTILE_SITEKEY,
-      appearance: 'interaction-only',   // checks every visitor quietly; the box only appears if Cloudflare needs a click
-      size: 'flexible',                 // fits the form's width, phones included
-      theme: 'light',
-      'response-field': false,          // keep the token out of the emailed form
-      callback: () => {                 // passed: if they already pressed send, send now
+    const tick = box.querySelector('input');
+    tick.addEventListener('change', e => {
+      if (!e.isTrusted) { tick.checked = false; return; }   // ticked by a script, not a person
+      box.classList.remove('done');
+      if (!tick.checked) { form.dataset.human = ''; return; }
+      box.classList.add('checking'); box.querySelector('.hc-text').textContent = 'Checking…';
+      setTimeout(() => {
+        box.classList.remove('checking'); box.classList.add('done');
+        box.querySelector('.hc-text').textContent = 'Verified, you’re human';
+        form.dataset.human = '1';
         if (form.dataset.waiting) { delete form.dataset.waiting; form.requestSubmit(); }
-      },
-      'error-callback': () => { msgFor(form).textContent = 'The human check could not load. Please refresh the page, or text (331) 277-8856.'; },
-      'expired-callback': () => turnstile.reset(widgets.get(form))
-    }));
+      }, 600);
+    });
+    const clear = () => { tick.checked = false; form.dataset.human = ''; box.classList.remove('done', 'checking'); box.querySelector('.hc-text').textContent = 'Verify you are human'; };
+    form.addEventListener('reset', () => setTimeout(clear));
+    form._clearHuman = clear;
   });
-  const s = document.createElement('script');
-  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
-  s.async = true; s.defer = true;
-  s.onerror = () => forms.forEach(f => { msgFor(f).textContent = 'The human check could not load. Please refresh the page, or text (331) 277-8856.'; });
-  document.head.appendChild(s);
 
-  // Runs before each form's own send code: no captcha pass, no sending.
+  // Runs before each form's own send code: no human check, no sending.
   document.addEventListener('submit', e => {
     const form = e.target;
     if (!forms.includes(form)) return;
-    const id = widgets.get(form);
-    const token = id !== undefined && window.turnstile ? turnstile.getResponse(id) : '';
-    if (!token) {
-      e.preventDefault(); e.stopImmediatePropagation();
+    const stop = text => { e.preventDefault(); e.stopImmediatePropagation(); if (text) msgFor(form).textContent = text; };
+    if (form.querySelector('[name="_honey"]').value) return stop('Thank you!');   // a robot: pretend it worked, send nothing
+    if (form.dataset.human !== '1') {
       form.dataset.waiting = '1';
-      msgFor(form).textContent = 'One moment, checking you’re human… It will send right after.';
-      return;
+      form.querySelector('.human-check').classList.add('nudge');
+      setTimeout(() => form.querySelector('.human-check').classList.remove('nudge'), 600);
+      return stop('Please tick “Verify you are human”, then it will send.');
     }
-    setTimeout(() => turnstile.reset(id), 0);   // each pass is good for one send only
+    if (Date.now() - opened < 3000) return stop('One moment, please try again.');
+    setTimeout(form._clearHuman, 0);   // each tick is good for one send only
   }, true);
 })();
