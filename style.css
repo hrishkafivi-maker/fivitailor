@@ -750,3 +750,8 @@ main:has(.gallery-room) .page-head::after, main:has(.gallery-room) .page-head .o
 .human-check.nudge { animation: hc-nudge .5s; border-color: #B3261E; }
 @keyframes hc-spin { to { transform: rotate(360deg); } }
 @keyframes hc-nudge { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* Step numbers on the two booking choices: 1 Send an inquiry, 2 Schedule a fitting */
+.choice-num { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 1px solid var(--sage);
+  color: var(--sage); font: 500 .95rem var(--sans); font-style: normal; margin-bottom: .6rem; }
+.choice.active .choice-num { background: var(--sage); color: #fff; }
