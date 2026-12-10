@@ -164,6 +164,9 @@ body.inner .points { border-top: 1px solid var(--line); margin-top: 2.5rem; }
 .coming .subscribe .btn { background: var(--cream); color: var(--sage); border-color: var(--cream); }
 .coming .subscribe .btn:hover { background: transparent; color: var(--cream); }
 .coming .sub-msg, .coming .sub-note { color: #FFFFFF !important; }
+.captcha-box { flex-basis: 100%; display: flex; justify-content: center; }
+.captcha-box:not(:empty) { margin: .6rem 0; }
+.sub-small .captcha-box { justify-content: flex-start; }
 .sub-small { justify-content: flex-start; max-width: 320px; margin: 1.4rem 0 0; gap: .4rem; }
 .sub-small input { flex: 1 1 170px; padding: .7rem .8rem; font-size: .88rem; }
 .sub-small .btn { padding: 0 1rem; background: var(--sage); color: #fff; border-color: var(--sage); }

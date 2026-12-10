@@ -3,3 +3,6 @@ backups/
 *.old
 Thumbs.db
 desktop.ini
+
+# local testing tools (not part of the live website)
+.claude/

@@ -229,3 +229,55 @@ document.getElementById('contactForm')?.addEventListener('submit', async functio
     btn.disabled = false;
   }
 });
+
+// Captcha (Cloudflare Turnstile) on every form: inquiry, visit / pickup and email signup.
+// Every form shows a "Verify you are human" box; nothing is sent until it passes, and it resets after each send.
+// Site key of the "FIVITAILOR website forms" widget (dash.cloudflare.com → Turnstile; allowed on fivitailor.com and localhost).
+// For a quick test that always passes, swap in Cloudflare's test key 1x00000000000000000000AA.
+const TURNSTILE_SITEKEY = '0x4AAAAAAGoj-tN0MJ6J3MFJ';
+(function () {
+  const forms = [...document.querySelectorAll('#contactForm, #pickupForm, form.subscribe')];
+  if (!forms.length || location.protocol === 'file:') return;   // opened as a file: forms use email instead
+  const widgets = new Map();   // form → Turnstile widget id
+  const msgFor = form => form.id === 'contactForm' ? document.getElementById('formMsg')
+    : form.id === 'pickupForm' ? document.getElementById('pickupMsg') : form.querySelector('.sub-msg');
+
+  window.onTurnstileLoad = () => forms.forEach(form => {
+    const box = document.createElement('div');
+    box.className = 'captcha-box';
+    if (form.classList.contains('subscribe')) form.querySelector('.sub-msg').before(box);
+    else form.querySelector('button[type="submit"]').before(box);
+    widgets.set(form, turnstile.render(box, {
+      sitekey: TURNSTILE_SITEKEY,
+      appearance: 'always',             // the "Verify you are human" box shows on every form
+      size: 'flexible',                 // fits the form's width, phones included
+      theme: 'light',
+      'response-field': false,          // keep the token out of the emailed form
+      callback: () => {                 // passed: if they already pressed send, send now
+        if (form.dataset.waiting) { delete form.dataset.waiting; form.requestSubmit(); }
+      },
+      'error-callback': () => { msgFor(form).textContent = 'The human check could not load. Please refresh the page, or text (331) 277-8856.'; },
+      'expired-callback': () => turnstile.reset(widgets.get(form))
+    }));
+  });
+  const s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
+  s.async = true; s.defer = true;
+  s.onerror = () => forms.forEach(f => { msgFor(f).textContent = 'The human check could not load. Please refresh the page, or text (331) 277-8856.'; });
+  document.head.appendChild(s);
+
+  // Runs before each form's own send code: no captcha pass, no sending.
+  document.addEventListener('submit', e => {
+    const form = e.target;
+    if (!forms.includes(form)) return;
+    const id = widgets.get(form);
+    const token = id !== undefined && window.turnstile ? turnstile.getResponse(id) : '';
+    if (!token) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      form.dataset.waiting = '1';
+      msgFor(form).textContent = 'Please complete the “Verify you are human” check. It will send right after.';
+      return;
+    }
+    setTimeout(() => turnstile.reset(id), 0);   // each pass is good for one send only
+  }, true);
+})();
