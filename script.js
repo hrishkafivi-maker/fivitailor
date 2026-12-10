@@ -231,7 +231,8 @@ document.getElementById('contactForm')?.addEventListener('submit', async functio
 });
 
 // Captcha (Cloudflare Turnstile) on every form: inquiry, visit / pickup and email signup.
-// Every form shows a "Verify you are human" box; nothing is sent until it passes, and it resets after each send.
+// Every visitor is checked quietly (no Cloudflare box) before any form can send; the check resets after each send.
+// Only if Cloudflare is unsure does a "Verify you are human" box appear for that visitor.
 // Site key of the "FIVITAILOR website forms" widget (dash.cloudflare.com → Turnstile; allowed on fivitailor.com and localhost).
 // For a quick test that always passes, swap in Cloudflare's test key 1x00000000000000000000AA.
 const TURNSTILE_SITEKEY = '0x4AAAAAAGoj-tN0MJ6J3MFJ';
@@ -249,7 +250,7 @@ const TURNSTILE_SITEKEY = '0x4AAAAAAGoj-tN0MJ6J3MFJ';
     else form.querySelector('button[type="submit"]').before(box);
     widgets.set(form, turnstile.render(box, {
       sitekey: TURNSTILE_SITEKEY,
-      appearance: 'always',             // the "Verify you are human" box shows on every form
+      appearance: 'interaction-only',   // checks every visitor quietly; the box only appears if Cloudflare needs a click
       size: 'flexible',                 // fits the form's width, phones included
       theme: 'light',
       'response-field': false,          // keep the token out of the emailed form
@@ -275,7 +276,7 @@ const TURNSTILE_SITEKEY = '0x4AAAAAAGoj-tN0MJ6J3MFJ';
     if (!token) {
       e.preventDefault(); e.stopImmediatePropagation();
       form.dataset.waiting = '1';
-      msgFor(form).textContent = 'Please complete the “Verify you are human” check. It will send right after.';
+      msgFor(form).textContent = 'One moment, checking you’re human… It will send right after.';
       return;
     }
     setTimeout(() => turnstile.reset(id), 0);   // each pass is good for one send only
