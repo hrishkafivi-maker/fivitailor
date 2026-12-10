@@ -107,29 +107,38 @@ forGroup?.addEventListener('change', () => {
 const callDay = document.getElementById('callDay');
 if (callDay) callDay.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-// Call times: Monday to Saturday, 8:00–9:00 AM and 5:30–8:30 PM, every 15 minutes (:00, :15, :30, :45).
-// To change the hours, edit CALL_HOURS (minutes after midnight: 8 * 60 = 8:00 AM, 17 * 60 + 30 = 5:30 PM).
-const CALL_HOURS = [[8 * 60, 9 * 60], [17 * 60 + 30, 20 * 60 + 30]];
+// Call times, every 15 minutes (:00, :15, :30, :45). Same hours as the Google Calendar booking page:
+//   Mon, Wed–Sat: 8:00–9:00 AM and 5:30–8:30 PM · Tuesday: 8:00 AM–8:30 PM · Sunday and holidays: closed.
+// Hours are minutes after midnight (8 * 60 = 8:00 AM, 17 * 60 + 30 = 5:30 PM). Index 0 = Sunday … 6 = Saturday.
+const SPLIT_DAY = [[8 * 60, 9 * 60], [17 * 60 + 30, 20 * 60 + 30]];
+const CALL_HOURS = [[], SPLIT_DAY, [[8 * 60, 20 * 60 + 30]], SPLIT_DAY, SPLIT_DAY, SPLIT_DAY, SPLIT_DAY];
+// Holidays (closed). Keep in step with "Change a date's availability" in Google Calendar.
+const HOLIDAYS = ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01', '2027-05-31', '2027-07-05',
+                  '2027-09-06', '2027-11-25', '2027-12-24', '2027-12-25', '2027-12-31'];
 const callTime = document.getElementById('callTime');
 if (callTime) {
-  for (const [from, to] of CALL_HOURS) for (let m = from; m <= to; m += 15) {
-    const h = Math.floor(m / 60), min = m % 60;
-    const label = `${h % 12 || 12}:${String(min).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
-    callTime.add(new Option(label, label));
-    callTime.options[callTime.options.length - 1].dataset.mins = m;
-  }
-  // No calls on Sundays; if the day picked is today, times that have already passed are greyed out.
+  const fmt = m => { const h = Math.floor(m / 60); return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+  // Rebuild the time list for the day picked; on today, times that have already passed are left out.
   const checkDay = () => {
+    const picked = callTime.value;
+    while (callTime.options.length > 1) callTime.remove(1);
+    if (!callDay.value) { callTime.options[0].text = 'Pick a day first'; callDay.setCustomValidity(''); return; }
+    const day = new Date(callDay.value + 'T12:00').getDay();
+    const closed = day === 0 ? 'I don’t take calls on Sundays. Please pick Monday to Saturday.'
+      : HOLIDAYS.includes(callDay.value) ? 'I’m closed for the holiday that day. Please pick another day.' : '';
+    callDay.setCustomValidity(closed);
+    if (closed) { callDay.reportValidity(); callTime.options[0].text = 'Closed that day'; return; }
     const now = new Date();
     const today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    const isSunday = callDay.value && new Date(callDay.value + 'T12:00').getDay() === 0;
-    callDay.setCustomValidity(isSunday ? 'I don’t take calls on Sundays. Please pick Monday to Saturday.' : '');
-    if (isSunday) callDay.reportValidity();
     const nowMins = callDay.value === today ? now.getHours() * 60 + now.getMinutes() : -1;
-    for (const o of callTime.options) if (o.dataset.mins) o.disabled = +o.dataset.mins <= nowMins;
-    if (callTime.selectedOptions[0]?.disabled) callTime.value = '';
+    for (const [from, to] of CALL_HOURS[day]) for (let m = from; m <= to; m += 15)
+      if (m > nowMins) callTime.add(new Option(fmt(m), fmt(m)));
+    callTime.options[0].text = callTime.options.length > 1 ? 'Choose a time' : 'No times left today';
+    if ([...callTime.options].some(o => o.value === picked)) callTime.value = picked;
   };
+  checkDay();
   callDay?.addEventListener('change', checkDay);
+  callTime.form?.addEventListener('reset', () => setTimeout(checkDay));
 }
 
 // "No rush" clears and disables the date
