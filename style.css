@@ -722,3 +722,18 @@ main:has(.gallery-room) .page-head::after, main:has(.gallery-room) .page-head .o
 .area-text .area-sub { margin-bottom: .6rem; }
 .towns { list-style: none; padding: 0; margin: 0 0 1.4rem; display: flex; flex-wrap: wrap; gap: .45rem; max-width: 32rem; }
 .towns li { padding: .4rem .8rem; border: 1px solid #CCCCCC; background: #fff; font-size: .88rem; color: var(--ink); }
+
+/* Call-day calendar: closed days (Sundays, holidays, past) are greyed out and can't be picked */
+.cal { margin-top: .4rem; background: #fff; border: 1px solid #CCCCCC; padding: .8rem; max-width: 20rem; font-size: .9rem; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
+.cal-head strong { font-weight: 500; }
+.cal-nav { border: 0; background: none; font-size: 1.4rem; line-height: 1; padding: .1rem .6rem; cursor: pointer; color: var(--sage); }
+.cal-nav:disabled { color: #CCCCCC; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+.cal-dow { font-size: .72rem; letter-spacing: .05em; color: var(--grey); padding-bottom: .2rem; }
+.cal-day { aspect-ratio: 1; border: 1px solid transparent; background: none; font: inherit; color: var(--ink); cursor: pointer; border-radius: 50%; }
+.cal-day:hover, .cal-day:focus-visible { border-color: var(--sage); outline: none; }
+.cal-day.on { background: var(--sage); color: #fff; }
+.cal-day.closed { color: #BBBBBB; background: #F2F2F2; text-decoration: line-through; cursor: not-allowed; border-radius: 50%; }
+.cal-key { margin: .6rem 0 0; font-size: .78rem; color: var(--grey); display: flex; align-items: center; gap: .4rem; }
+.cal-swatch { width: .9rem; height: .9rem; border-radius: 50%; background: #F2F2F2; border: 1px solid #DDDDDD; display: inline-block; }

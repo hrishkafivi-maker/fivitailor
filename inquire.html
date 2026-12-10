@@ -133,7 +133,7 @@
       <fieldset>
         <legend><span>7</span> Best time to call</legend>
         <div class="when call-when">
-          <label class="pick">Day<input type="date" name="Call day" id="callDay" required></label>
+          <div class="pick">Day<div class="cal" id="callCal" aria-label="Pick a day for the call"></div><input type="hidden" name="Call day" id="callDay"></div>
           <label class="pick">Time<select name="Call time" id="callTime" required><option value="">Choose a time</option></select></label>
         </div>
         <p class="hint">Pick the day and time that works best for you, and I’ll call you then.</p>

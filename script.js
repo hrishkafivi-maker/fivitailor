@@ -103,11 +103,8 @@ forGroup?.addEventListener('change', () => {
   if (forGroup.checked) groupText.focus(); else groupText.value = '';
 });
 
-// Call day can't be in the past
-const callDay = document.getElementById('callDay');
-if (callDay) callDay.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-
-// Call times, every 15 minutes (:00, :15, :30, :45). Same hours as the Google Calendar booking page:
+// Best time to call: a small calendar where closed days (Sundays, holidays, past days) are greyed out and can't be picked,
+// then times every 15 minutes (:00, :15, :30, :45). Same hours as the Google Calendar booking page:
 //   Mon, Wed–Sat: 8:00–9:00 AM and 5:30–8:30 PM · Tuesday: 8:00 AM–8:30 PM · Sunday and holidays: closed.
 // Hours are minutes after midnight (8 * 60 = 8:00 AM, 17 * 60 + 30 = 5:30 PM). Index 0 = Sunday … 6 = Saturday.
 const SPLIT_DAY = [[8 * 60, 9 * 60], [17 * 60 + 30, 20 * 60 + 30]];
@@ -115,30 +112,64 @@ const CALL_HOURS = [[], SPLIT_DAY, [[8 * 60, 20 * 60 + 30]], SPLIT_DAY, SPLIT_DA
 // Holidays (closed). Keep in step with "Change a date's availability" in Google Calendar.
 const HOLIDAYS = ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01', '2027-05-31', '2027-07-05',
                   '2027-09-06', '2027-11-25', '2027-12-24', '2027-12-25', '2027-12-31'];
+const MONTHS_AHEAD = 3; // how far ahead people can pick a call day
+const callDay = document.getElementById('callDay');
 const callTime = document.getElementById('callTime');
-if (callTime) {
+const callCal = document.getElementById('callCal');
+if (callDay && callTime && callCal) {
   const fmt = m => { const h = Math.floor(m / 60); return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
-  // Rebuild the time list for the day picked; on today, times that have already passed are left out.
-  const checkDay = () => {
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const nowMins = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+  // Times still open on a day (on today, times already past are left out)
+  const timesFor = key => {
+    const d = new Date(key + 'T12:00'), past = key === iso(new Date()) ? nowMins() : -1, out = [];
+    for (const [from, to] of CALL_HOURS[d.getDay()]) for (let m = from; m <= to; m += 15) if (m > past) out.push(fmt(m));
+    return out;
+  };
+  // Why a day is closed ('' = open)
+  const closedWhy = d => {
+    const key = iso(d), today = new Date(); today.setHours(0, 0, 0, 0);
+    if (d < today) return 'Past';
+    if (d.getDay() === 0) return 'Closed Sundays';
+    if (HOLIDAYS.includes(key)) return 'Closed, holiday';
+    if (!timesFor(key).length) return 'No times left today';
+    return '';
+  };
+  const first = new Date(); first.setDate(1); first.setHours(0, 0, 0, 0);
+  let shown = new Date(first);
+  const last = new Date(first); last.setMonth(last.getMonth() + MONTHS_AHEAD - 1);
+  const fillTimes = () => {
     const picked = callTime.value;
     while (callTime.options.length > 1) callTime.remove(1);
-    if (!callDay.value) { callTime.options[0].text = 'Pick a day first'; callDay.setCustomValidity(''); return; }
-    const day = new Date(callDay.value + 'T12:00').getDay();
-    const closed = day === 0 ? 'I don’t take calls on Sundays. Please pick Monday to Saturday.'
-      : HOLIDAYS.includes(callDay.value) ? 'I’m closed for the holiday that day. Please pick another day.' : '';
-    callDay.setCustomValidity(closed);
-    if (closed) { callDay.reportValidity(); callTime.options[0].text = 'Closed that day'; return; }
-    const now = new Date();
-    const today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    const nowMins = callDay.value === today ? now.getHours() * 60 + now.getMinutes() : -1;
-    for (const [from, to] of CALL_HOURS[day]) for (let m = from; m <= to; m += 15)
-      if (m > nowMins) callTime.add(new Option(fmt(m), fmt(m)));
-    callTime.options[0].text = callTime.options.length > 1 ? 'Choose a time' : 'No times left today';
+    if (!callDay.value) { callTime.options[0].text = 'Pick a day first'; callTime.setCustomValidity('Please pick a day on the calendar first.'); return; }
+    callTime.setCustomValidity('');
+    timesFor(callDay.value).forEach(t => callTime.add(new Option(t, t)));
+    callTime.options[0].text = 'Choose a time';
     if ([...callTime.options].some(o => o.value === picked)) callTime.value = picked;
   };
-  checkDay();
-  callDay?.addEventListener('change', checkDay);
-  callTime.form?.addEventListener('reset', () => setTimeout(checkDay));
+  const draw = () => {
+    const y = shown.getFullYear(), mo = shown.getMonth();
+    const title = shown.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    let html = `<div class="cal-head"><button type="button" class="cal-nav" data-step="-1" aria-label="Previous month" ${shown <= first ? 'disabled' : ''}>‹</button>
+      <strong>${title}</strong><button type="button" class="cal-nav" data-step="1" aria-label="Next month" ${shown >= last ? 'disabled' : ''}>›</button></div>
+      <div class="cal-grid" role="grid">` + ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => `<span class="cal-dow">${d}</span>`).join('');
+    for (let i = 0; i < new Date(y, mo, 1).getDay(); i++) html += '<span></span>';
+    for (let day = 1; day <= new Date(y, mo + 1, 0).getDate(); day++) {
+      const d = new Date(y, mo, day), key = iso(d), why = closedWhy(d);
+      const label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      html += why
+        ? `<button type="button" class="cal-day closed${why.includes('holiday') ? ' holiday' : ''}" disabled title="${why}" aria-label="${label}, ${why.toLowerCase()}">${day}</button>`
+        : `<button type="button" class="cal-day${key === callDay.value ? ' on' : ''}" data-day="${key}" aria-pressed="${key === callDay.value}" aria-label="${label}">${day}</button>`;
+    }
+    callCal.innerHTML = html + '</div><p class="cal-key"><span class="cal-swatch"></span> Closed: Sundays &amp; holidays</p>';
+  };
+  callCal.addEventListener('click', e => {
+    const nav = e.target.closest('.cal-nav'), day = e.target.closest('.cal-day[data-day]');
+    if (nav) { shown.setMonth(shown.getMonth() + +nav.dataset.step); draw(); }
+    if (day) { callDay.value = day.dataset.day; draw(); fillTimes(); callTime.focus(); }
+  });
+  callTime.form?.addEventListener('reset', () => setTimeout(() => { callDay.value = ''; shown = new Date(first); draw(); fillTimes(); }));
+  draw(); fillTimes();
 }
 
 // "No rush" clears and disables the date
