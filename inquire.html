@@ -4,7 +4,7 @@
   <meta charset="UTF-8"><meta name="referrer" content="origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Book · FIVITAILOR</title>
-  <meta name="description" content="Tailoring, alterations and custom made pieces for women and children. I come to your home in Elmhurst, IL and nearby towns.">
+  <meta name="description" content="Tailoring, alterations and custom made pieces for women and children. I come to your home in Elmhurst, Hinsdale, Oak Brook, Western Springs, Villa Park, Lombard and nearby towns in IL.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="favicon.png">
@@ -17,7 +17,7 @@
   </a>
 
   <div class="topbar" id="topbar">
-    <div class="announce"><span class="ann-long">Tailoring &amp; alterations <strong>at your home</strong> · Elmhurst area · </span><a href="tel:+13312778856">(331) 277-8856</a> · <a href="inquire.html">Send an inquiry →</a></div>
+    <div class="announce"><span class="ann-long">Tailoring &amp; alterations <strong>at your home</strong> · Elmhurst, Hinsdale &amp; nearby · </span><a href="tel:+13312778856">(331) 277-8856</a> · <a href="inquire.html">Send an inquiry →</a></div>
     <header class="header" id="header">
       <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
       <nav class="nav-left">
@@ -105,9 +105,11 @@
         <legend><span>5</span> Your town</legend>
         <div class="chips">
           <label><input type="radio" name="Town" value="Elmhurst" required><span>Elmhurst</span></label>
+          <label><input type="radio" name="Town" value="Hinsdale"><span>Hinsdale</span></label>
+          <label><input type="radio" name="Town" value="Oak Brook"><span>Oak Brook</span></label>
+          <label><input type="radio" name="Town" value="Western Springs"><span>Western Springs</span></label>
           <label><input type="radio" name="Town" value="Villa Park"><span>Villa Park</span></label>
           <label><input type="radio" name="Town" value="Lombard"><span>Lombard</span></label>
-          <label><input type="radio" name="Town" value="Oak Brook"><span>Oak Brook</span></label>
           <label><input type="radio" name="Town" value="Other" id="townOther"><span>Other</span></label>
         </div>
         <input type="text" name="Other town" id="otherTown" class="other-town" placeholder="Type your town" hidden>
@@ -126,7 +128,7 @@
         <legend><span>7</span> Best time to call</legend>
         <div class="when call-when">
           <label class="pick">Day<input type="date" name="Call day" id="callDay" required></label>
-          <label class="pick">Time<input type="time" name="Call time" id="callTime" min="09:00" max="20:00" step="900" required></label>
+          <label class="pick">Time<select name="Call time" id="callTime" required><option value="">Choose a time</option></select></label>
         </div>
         <p class="hint">Pick the day and time that works best for you, and I’ll call you then.</p>
       </fieldset>
@@ -248,7 +250,7 @@
         <h4>Contact</h4>
         <a href="tel:+13312778856">(331) 277-8856</a>
         <a href="mailto:fivitailor@gmail.com">fivitailor@gmail.com</a>
-        <span class="f-area">Elmhurst, IL &amp; nearby</span>
+        <span class="f-area">Elmhurst · Hinsdale · Oak Brook · Western Springs · Villa Park · Lombard, IL</span>
         <a href="inquire.html?type=pickup">Schedule a fitting &amp; pickup</a>
         <a href="inquire.html" class="f-btn">Send an inquiry →</a>
       </div>

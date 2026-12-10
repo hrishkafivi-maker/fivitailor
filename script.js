@@ -137,6 +137,26 @@ forGroup?.addEventListener('change', () => {
 const callDay = document.getElementById('callDay');
 if (callDay) callDay.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
+// Call time: fixed 15-minute choices from 9:00 AM to 8:00 PM (:00, :15, :30, :45 only).
+// If the day picked is today, times that have already passed are greyed out.
+const callTime = document.getElementById('callTime');
+if (callTime) {
+  for (let m = 9 * 60; m <= 20 * 60; m += 15) {
+    const h = Math.floor(m / 60), min = m % 60;
+    const label = `${h % 12 || 12}:${String(min).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+    callTime.add(new Option(label, label));
+    callTime.options[callTime.options.length - 1].dataset.mins = m;
+  }
+  const blockPast = () => {
+    const now = new Date();
+    const today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const nowMins = callDay.value === today ? now.getHours() * 60 + now.getMinutes() : -1;
+    for (const o of callTime.options) if (o.dataset.mins) o.disabled = +o.dataset.mins <= nowMins;
+    if (callTime.selectedOptions[0]?.disabled) callTime.value = '';
+  };
+  callDay?.addEventListener('change', blockPast);
+}
+
 // "No rush" clears and disables the date
 const noRush = document.getElementById('noRush');
 const neededBy = document.getElementById('neededBy');
