@@ -77,21 +77,63 @@ if (townAsked && otherTown) {
   if (match) match.checked = true;
   else { document.getElementById('townOther').checked = true; otherTown.hidden = false; otherTown.required = true; otherTown.value = townAsked.trim().slice(0, 60); }
 }
-// Photos: show small previews, max 5 photos, max 10 MB total
+// Photos: keep up to 5, shrink each one on the phone before sending
+// (phone photos are 3–8 MB each; shrunk ones are about 0.2–0.5 MB, so the email stays small).
 const photos = document.getElementById('photos');
 const photoCount = document.getElementById('photoCount');
 const photoPreviews = document.getElementById('photoPreviews');
-photos?.addEventListener('change', () => {
-  let files = [...photos.files];
-  const total = files.reduce((s, f) => s + f.size, 0);
-  if (files.length > 5 || total > 10 * 1024 * 1024) {
-    photos.value = ''; files = [];
-    photoCount.textContent = 'Please choose up to 5 photos (10 MB total).';
-  } else {
-    photoCount.textContent = files.length ? `${files.length} photo${files.length > 1 ? 's' : ''} added` : 'Photos of your garment or an idea you love (up to 5)';
-  }
+const PHOTO_MAX = 5, PHOTO_SIDE = 1600, PHOTO_TOTAL = 8 * 1024 * 1024;
+const photoHint = 'Photos of your garment or an idea you love (up to 5)';
+let photosBusy = false;
+
+// Shrink one photo to at most 1600 px on its long side, as a JPEG. Returns the original if it can't.
+function shrinkPhoto(file) {
+  return new Promise(resolve => {
+    if (!file.type.startsWith('image/') || file.type === 'image/gif') return resolve(file);
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, PHOTO_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => {
+        c.width = c.height = 0;   // free the canvas memory right away
+        if (!b || b.size >= file.size) return resolve(file);
+        const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+        resolve(new File([b], name, { type: 'image/jpeg', lastModified: Date.now() }));
+      }, 'image/jpeg', 0.8);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
+photos?.addEventListener('change', async () => {
+  // Clear old previews and free their memory
+  photoPreviews.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
   photoPreviews.innerHTML = '';
-  files.forEach(f => { const img = document.createElement('img'); img.src = URL.createObjectURL(f); img.alt = f.name; photoPreviews.appendChild(img); });
+  let files = [...photos.files];
+  if (!files.length) { photoCount.textContent = photoHint; return; }
+  const extra = files.length > PHOTO_MAX;
+  files = files.slice(0, PHOTO_MAX);
+  photosBusy = true;
+  photoCount.textContent = 'Preparing photos…';
+  const small = [];
+  for (const f of files) small.push(await shrinkPhoto(f));   // one at a time, to keep phone memory low
+  // Put the small photos back into the form (older browsers keep the originals)
+  try { const dt = new DataTransfer(); small.forEach(f => dt.items.add(f)); photos.files = dt.files; } catch (e) {}
+  const sent = [...photos.files];
+  const total = sent.reduce((s, f) => s + f.size, 0);
+  photosBusy = false;
+  if (total > PHOTO_TOTAL) {
+    photos.value = '';
+    photoCount.textContent = 'These photos are too large to send. Please choose fewer, or text them to (331) 277-8856.';
+    return;
+  }
+  photoCount.textContent = `${sent.length} photo${sent.length > 1 ? 's' : ''} added` + (extra ? ' (only the first 5 are kept)' : '');
+  sent.forEach(f => { const img = document.createElement('img'); img.src = URL.createObjectURL(f); img.alt = f.name; photoPreviews.appendChild(img); });
 });
 
 // Booking page: switch between "Send an inquiry" and "Schedule a pickup"
@@ -219,6 +261,7 @@ document.getElementById('contactForm')?.addEventListener('submit', async functio
   e.preventDefault();
   const msg = document.getElementById('formMsg');
   const btn = document.getElementById('sendBtn');
+  if (photosBusy) { msg.className = ''; msg.textContent = 'One moment, your photos are still being prepared…'; return; }
   msg.className = ''; msg.textContent = 'Sending…'; btn.disabled = true;
   // Collect answers; questions with several ticked boxes are joined, e.g. "Me, My child"
   const data = {};
